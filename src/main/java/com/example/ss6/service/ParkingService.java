@@ -2,6 +2,7 @@ package com.example.ss6.service;
 
 import com.example.ss6.dto.TicketRequest;
 import com.example.ss6.dto.TicketResponse;
+import com.example.ss6.dto.TicketSummaryResponse;
 import com.example.ss6.entity.ParkingTicket;
 import com.example.ss6.entity.Vehicle;
 import com.example.ss6.entity.Zone;
@@ -10,7 +11,9 @@ import com.example.ss6.repository.VehicleRepository;
 import com.example.ss6.repository.ZoneRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import java.util.List;
+import java.time.LocalTime;
+import com.example.ss6.dto.TicketSummaryResponse;
 import java.time.LocalDateTime;
 
 @Service
@@ -71,6 +74,14 @@ public class ParkingService {
         ParkingTicket savedTicket = ticketRepository.save(ticket);
         return mapToResponse(savedTicket);
     }
+    public List<TicketSummaryResponse> getTodayTicketSummary() {
+        // Lấy thời điểm bắt đầu của ngày hôm nay (00:00:00)
+        LocalDateTime startOfDay = LocalDateTime.now().with(LocalTime.MIN);
+        // Lấy thời điểm kết thúc của ngày hôm nay (23:59:59.999999999)
+        LocalDateTime endOfDay = LocalDateTime.now().with(LocalTime.MAX);
+
+        return ticketRepository.findTicketsForToday(startOfDay, endOfDay);
+    }
 
     // Hàm phụ trợ map Entity sang DTO
     private TicketResponse mapToResponse(ParkingTicket ticket) {
@@ -83,4 +94,5 @@ public class ParkingService {
         response.setCheckOutTime(ticket.getCheckOutTime());
         return response;
     }
+
 }
